@@ -5,9 +5,12 @@
   "standard": 0,
   "fields": [
     { "fieldname": "heading", "label": "Heading", "fieldtype": "Data", "reqd": 1 },
-    { "fieldname": "subtitle", "label": "Subtitle", "fieldtype": "Data" },
-    { "fieldname": "kpis", "label": "KPIs (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"value\":\"3\",\"label\":\"Invoices\"}, ...]" },
-    { "fieldname": "activities", "label": "Activities (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"title\":\"INV-0001\",\"date\":\"2026-07-28\",\"status\":\"Paid\",\"route\":\"/invoices\"}, ...]" },
-    { "fieldname": "links", "label": "Quick Links (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"label\":\"Invoices\",\"route\":\"/invoices\"}, ...]" }
+    { "fieldname": "today_pill", "label": "Date pill", "fieldtype": "Data", "description": "Right-aligned date pill, e.g. 'Thursday, July 30'." },
+    { "fieldname": "kpis", "label": "KPIs (JSON array)", "fieldtype": "Code", "options": "JSON",
+      "description": "[{\"value\":\"3\",\"label\":\"Invoices\",\"icon\":\"invoice\",\"color\":\"mint\",\"sub\":\"+1 this week\"}, ...]. color: mint|apricot|sky. icon: invoice|truck|lifebuoy|user." },
+    { "fieldname": "activities", "label": "Activities (JSON array)", "fieldtype": "Code", "options": "JSON",
+      "description": "[{\"kind\":\"INV-0014\",\"kind_icon\":\"invoice\",\"sub\":\"Invoice · $1,240.00\",\"status\":\"Unpaid\",\"pill_dir\":\"warn\",\"route\":\"/invoices\",\"date\":\"Jul 28\"}, ...]" },
+    { "fieldname": "links", "label": "Quick Links (JSON array)", "fieldtype": "Code", "options": "JSON",
+      "description": "[{\"label\":\"Invoices\",\"route\":\"/invoices\",\"icon\":\"invoice\",\"color\":\"mint\"}, ...]" }
   ]
 }

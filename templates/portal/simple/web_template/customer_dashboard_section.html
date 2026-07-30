@@ -1,76 +1,135 @@
 {# Web Template — "Customer Dashboard (Simple)" — Section type
-   Fields (declared in fields.json):
-     heading, subtitle,
-     kpis (JSON: [{value,label}]),
-     activities (JSON: [{title,date,status,route}]),
-     links (JSON: [{label,route}]).
+   Fields: heading, today_pill, kpis (JSON), activities (JSON), links (JSON).
 #}
+{% set color_map = {'invoice':'mint','truck':'apricot','lifebuoy':'sky','user':'lilac'} %}
+
+{% macro sim_ico(name) %}
+{%- if name == "wave" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+{%- elif name == "invoice" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1V2l-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+{%- elif name == "truck" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+{%- elif name == "lifebuoy" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>
+{%- elif name == "user" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+{%- endif -%}
+{% endmacro %}
+
 <section class="simple-section">
-  <header class="simple-section__hero">
-    {% if heading %}<h1 class="simple-section__title">{{ heading }}</h1>{% endif %}
-    {% if subtitle %}<p class="simple-section__sub">{{ subtitle }}</p>{% endif %}
+  <header class="simple-hero">
+    <div>
+      <div class="simple-hero__greet">
+        <span class="simple-hero__wave" aria-hidden="true">{{ sim_ico("wave") }}</span>
+        <h1 class="simple-hero__title">{{ heading }}</h1>
+      </div>
+      <p class="simple-hero__sub">{{ _("Here's how your account is doing today.") }}</p>
+    </div>
+    {% if today_pill %}<span class="simple-day-pill"><span class="simple-day-pill__sun"></span> {{ today_pill }}</span>{% endif %}
   </header>
 
   {% if kpis %}
-    <section class="simple-section__kpis">
+    <section class="simple-kpis">
       {% for kpi in kpis %}
-        <article class="simple-section__kpi">
-          <span class="simple-section__kpi-value">{{ kpi.value }}</span>
-          <span class="simple-section__kpi-label">{{ kpi.label }}</span>
+        <article class="simple-kpi simple-kpi--{{ kpi.color or color_map.get(kpi.icon, 'mint') }}">
+          <span class="simple-kpi__icon">{{ sim_ico(kpi.icon) }}</span>
+          <span class="simple-kpi__value">{{ kpi.value }}</span>
+          <span class="simple-kpi__label">{{ kpi.label }}</span>
+          {% if kpi.sub %}<span class="simple-kpi__delta">{{ kpi.sub }}</span>{% endif %}
         </article>
       {% endfor %}
     </section>
   {% endif %}
 
   {% if activities %}
-    <section class="simple-section__block">
-      <h2 class="simple-section__block-title">Recent activity</h2>
-      <ul class="simple-section__list">
-        {% for item in activities %}
-          <li>
-            <a class="simple-section__row" href="{{ item.route }}">
-              <span class="simple-section__row-title">{{ item.title }}</span>
-              <span class="simple-section__pill simple-section__pill--{{ item.status|lower|replace(' ','-') }}">{{ item.status }}</span>
-              <span class="simple-section__row-date">{{ item.date }}</span>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
+    <section class="simple-block">
+      <div class="simple-block__head">
+        <h2 class="simple-block__title">{{ _("Recent activity") }}</h2>
+        <a class="simple-block__more" href="/invoices">{{ _("See all") }} →</a>
+      </div>
+      <div class="simple-card">
+        <ul class="simple-list">
+          {% for item in activities %}
+            <li><a class="simple-item" href="{{ item.route }}">
+              <span class="simple-item__icon simple-item__icon--{{ item.kind_icon or 'invoice' }}">{{ sim_ico(item.kind_icon or 'invoice') }}</span>
+              <div>
+                <div class="simple-item__title">{{ item.kind }}</div>
+                {% if item.sub %}<div class="simple-item__sub">{{ item.sub }}</div>{% endif %}
+              </div>
+              <span class="simple-pill {% if item.pill_dir == 'warn' %}simple-pill--warn{% endif %}">{{ item.status }}</span>
+              <span class="simple-item__date">{{ item.date }}</span>
+            </a></li>
+          {% endfor %}
+        </ul>
+      </div>
     </section>
   {% endif %}
 
   {% if links %}
-    <section class="simple-section__block">
-      <h2 class="simple-section__block-title">Quick links</h2>
-      <div class="simple-section__links">
+    <section class="simple-block simple-block--links">
+      <h2 class="simple-block__title">{{ _("Jump back in") }}</h2>
+      <div class="simple-grid">
         {% for link in links %}
-          <a class="simple-section__link" href="{{ link.route }}">{{ link.label }}</a>
+          <a class="simple-tile simple-tile--{{ link.color or color_map.get(link.icon, 'mint') }}" href="{{ link.route }}">
+            <span class="simple-tile__icon">{{ sim_ico(link.icon) }}</span>
+            <span class="simple-tile__label">{{ link.label }}</span>
+            <span class="simple-tile__arrow">→</span>
+          </a>
         {% endfor %}
       </div>
     </section>
   {% endif %}
 
   <style>
-    .simple-section__hero{margin:0 0 2.5rem;}
-    .simple-section__title{margin:0;font-size:1.75rem;font-weight:700;color:#111827;letter-spacing:-.02em;}
-    .simple-section__sub{margin:.5rem 0 0;color:#6b7280;font-size:1rem;}
-    .simple-section__kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem;}
-    .simple-section__kpi{display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;background:#fff;border:1px solid #f3f4f6;border-radius:16px;}
-    .simple-section__kpi-value{font-size:2rem;font-weight:700;color:#111827;font-variant-numeric:tabular-nums;}
-    .simple-section__kpi-label{font-size:.95rem;color:#6b7280;}
-    .simple-section__block{margin-bottom:2.5rem;}
-    .simple-section__block-title{margin:0 0 1rem;font-size:1.15rem;font-weight:600;color:#111827;}
-    .simple-section__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;}
-    .simple-section__row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;border-radius:12px;text-decoration:none;color:inherit;}
-    .simple-section__row:hover{background:#f9fafb;}
-    .simple-section__row-title{font-size:1rem;color:#111827;font-weight:500;}
-    .simple-section__row-date{font-size:.875rem;color:#9ca3af;}
-    .simple-section__pill{font-size:.8rem;font-weight:600;padding:.3rem .8rem;border-radius:999px;color:#2563eb;background:#eff6ff;}
-    .simple-section__pill--paid,.simple-section__pill--completed{color:#059669;background:#ecfdf5;}
-    .simple-section__pill--open,.simple-section__pill--unpaid{color:#dc2626;background:#fef2f2;}
-    .simple-section__links{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;}
-    .simple-section__link{display:block;padding:1rem 1.25rem;border-radius:12px;background:#fff;border:1px solid #e5e7eb;text-decoration:none;color:#111827;font-size:1rem;font-weight:500;text-align:center;}
-    .simple-section__link:hover{border-color:#2563eb;color:#2563eb;}
-    @media (max-width:768px){.simple-section__kpis{grid-template-columns:1fr;}.simple-section__links{grid-template-columns:1fr;}}
+    :root{--bg:#fef7ec;--bg-warm:#fbe5d3;--surface:#fff;--surface-2:#fffaf2;--ink:#1d2143;--ink-soft:#5d6175;--muted:#9aa0b0;--accent:#0c8a72;--accent-2:#086857;--accent-soft:#d8f0e8;--mint:#e3f7ec;--mint-ink:#136b4f;--apricot:#ffe9d4;--apricot-ink:#b85d12;--sky:#e3eefb;--sky-ink:#1d4f7f;--lilac:#efe6f8;--lilac-ink:#6441a3;--shadow:0 6px 24px -10px rgba(115,79,40,.18),0 1px 2px rgba(115,79,40,.04);--shadow-sm:0 2px 6px rgba(115,79,40,.05);--radius:28px;}
+    .simple-section{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;color:var(--ink);padding:3rem 1.5rem 4rem;background:#fef7ec;background-image:radial-gradient(circle at 12% -10%, var(--bg-warm) 0%, transparent 38%),radial-gradient(circle at 100% 5%, #f8d8c7 0%, transparent 30%);}
+    .simple-section .simple-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;margin-bottom:2.5rem;}
+    .simple-section .simple-hero__greet{display:flex;align-items:center;gap:.85rem;margin-bottom:.5rem;}
+    .simple-section .simple-hero__wave{width:46px;height:46px;border-radius:50%;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);}
+    .simple-section .simple-hero__wave svg{width:24px;height:24px;color:var(--accent);}
+    .simple-section .simple-hero__title{margin:0;font-size:2.4rem;font-weight:700;letter-spacing:-.025em;line-height:1.1;}
+    .simple-section .simple-hero__sub{margin:.4rem 0 0;color:var(--ink-soft);font-size:1.05rem;}
+    .simple-section .simple-day-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:999px;background:var(--surface);border:1px solid #f0e4d4;font-size:.8rem;color:var(--ink-soft);font-weight:500;box-shadow:var(--shadow-sm);}
+    .simple-section .simple-day-pill__sun{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd58a,#f59e0b 90%);box-shadow:0 0 8px rgba(245,158,11,.35);}
+    .simple-section .simple-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-bottom:2.5rem;}
+    .simple-section .simple-kpi{border-radius:var(--radius);padding:1.6rem 1.7rem;display:flex;flex-direction:column;gap:.5rem;box-shadow:var(--shadow);}
+    .simple-section .simple-kpi--mint{background:var(--mint);}
+    .simple-section .simple-kpi--apricot{background:var(--apricot);}
+    .simple-section .simple-kpi--sky{background:var(--sky);}
+    .simple-section .simple-kpi__icon{align-self:flex-end;width:38px;height:38px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7);margin-bottom:.4rem;}
+    .simple-section .simple-kpi--mint .simple-kpi__icon{color:var(--mint-ink);}
+    .simple-section .simple-kpi--apricot .simple-kpi__icon{color:var(--apricot-ink);}
+    .simple-section .simple-kpi--sky .simple-kpi__icon{color:var(--sky-ink);}
+    .simple-section .simple-kpi__icon svg{width:22px;height:22px;}
+    .simple-section .simple-kpi__value{font-size:2.6rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em;}
+    .simple-section .simple-kpi__label{font-size:1rem;font-weight:600;}
+    .simple-section .simple-kpi__delta{font-size:.78rem;color:var(--ink-soft);margin-top:.25rem;}
+    .simple-section .simple-block{margin-bottom:2.5rem;}
+    .simple-section .simple-block__head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;}
+    .simple-section .simple-block--links .simple-block__title{margin-bottom:1.1rem;}
+    .simple-section .simple-block__title{margin:0;font-size:1.3rem;font-weight:600;}
+    .simple-section .simple-block__more{font-size:.85rem;color:var(--accent);text-decoration:none;font-weight:500;}
+    .simple-section .simple-card{background:var(--surface);border-radius:var(--radius);padding:1rem 1.2rem;box-shadow:var(--shadow);}
+    .simple-section .simple-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+    .simple-section .simple-item{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:1rem;padding:1rem .8rem;border-radius:18px;text-decoration:none;color:inherit;}
+    .simple-section .simple-item + .simple-item{border-top:1px solid #f3eee5;}
+    .simple-section .simple-item:hover{background:var(--surface-2);}
+    .simple-section .simple-item__icon{width:42px;height:42px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);background:var(--accent-soft);flex-shrink:0;}
+    .simple-section .simple-item__icon svg{width:22px;height:22px;}
+    .simple-section .simple-item__icon--invoice{background:var(--mint);color:var(--mint-ink);}
+    .simple-section .simple-item__icon--truck{background:var(--apricot);color:var(--apricot-ink);}
+    .simple-section .simple-item__icon--lifebuoy{background:var(--sky);color:var(--sky-ink);}
+    .simple-section .simple-item__title{font-size:1rem;font-weight:600;}
+    .simple-section .simple-item__sub{font-size:.8rem;color:var(--ink-soft);margin-top:.15rem;}
+    .simple-section .simple-pill{font-size:.75rem;font-weight:600;padding:.4rem .85rem;border-radius:999px;color:var(--mint-ink);background:var(--mint);white-space:nowrap;}
+    .simple-section .simple-pill--warn{color:var(--apricot-ink);background:var(--apricot);}
+    .simple-section .simple-item__date{font-size:.8rem;color:var(--muted);white-space:nowrap;}
+    .simple-section .simple-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+    .simple-section .simple-tile{display:flex;align-items:center;gap:1rem;padding:1.2rem 1.4rem;border-radius:24px;background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:inherit;}
+    .simple-section .simple-tile__icon{width:48px;height:48px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .simple-section .simple-tile--mint .simple-tile__icon{background:var(--mint);color:var(--mint-ink);}
+    .simple-section .simple-tile--apricot .simple-tile__icon{background:var(--apricot);color:var(--apricot-ink);}
+    .simple-section .simple-tile--sky .simple-tile__icon{background:var(--sky);color:var(--sky-ink);}
+    .simple-section .simple-tile--lilac .simple-tile__icon{background:var(--lilac);color:var(--lilac-ink);}
+    .simple-section .simple-tile__icon svg{width:26px;height:26px;}
+    .simple-section .simple-tile__label{flex:1;font-size:1.05rem;font-weight:600;}
+    .simple-section .simple-tile__arrow{width:32px;height:32px;border-radius:50%;background:#fef7ec;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;}
+    @media (max-width:768px){.simple-section .simple-kpis{grid-template-columns:1fr;}.simple-section .simple-grid{grid-template-columns:1fr;}.simple-section .simple-hero{flex-direction:column;}.simple-section .simple-hero__title{font-size:2rem;}.simple-section .simple-item{grid-template-columns:auto 1fr auto;}.simple-section .simple-item__date{display:none;}}
   </style>
 </section>

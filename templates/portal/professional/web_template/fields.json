@@ -5,11 +5,15 @@
   "standard": 0,
   "fields": [
     { "fieldname": "heading", "label": "Heading", "fieldtype": "Data", "reqd": 1 },
-    { "fieldname": "subtitle", "label": "Subtitle", "fieldtype": "Data" },
+    { "fieldname": "subheading", "label": "Subheading", "fieldtype": "Data" },
+    { "fieldname": "last_sync", "label": "Last sync stamp", "fieldtype": "Data", "description": "Short timestamp text, e.g. 'Last sync 14:32 UTC'." },
     { "fieldname": "cta_label", "label": "CTA Label", "fieldtype": "Data" },
     { "fieldname": "cta_route", "label": "CTA Route", "fieldtype": "Data" },
-    { "fieldname": "kpis", "label": "KPIs (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"label\":\"Open Invoices\",\"value\":\"3\",\"hint\":\"Awaiting payment\"}, ...]" },
-    { "fieldname": "activities", "label": "Activities (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"type\":\"Invoice\",\"title\":\"INV-0001\",\"date\":\"2026-07-28\",\"status\":\"Paid\",\"route\":\"/invoices\",\"amount\":\"$1,200\"}, ...]" },
-    { "fieldname": "links", "label": "Quick Links (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"label\":\"Invoices\",\"route\":\"/invoices\"}, ...]" }
+    { "fieldname": "kpis", "label": "KPIs (JSON array)", "fieldtype": "Code", "options": "JSON",
+      "description": "[{\"label\":\"Open Invoices\",\"value\":\"3\",\"delta_text\":\"+1\",\"delta_dir\":\"up\",\"hint\":\"vs last week\"}, ...]. delta_dir: up|down|flat." },
+    { "fieldname": "activities", "label": "Activities (JSON array)", "fieldtype": "Code", "options": "JSON",
+      "description": "[{\"type\":\"Invoice\",\"type_color\":\"default\",\"id\":\"INV-0014\",\"title_text\":null,\"id_mono\":true,\"amount\":\"$1,240.00\",\"status\":\"Unpaid\",\"status_dir\":\"warn\",\"route\":\"/invoices\",\"date\":\"Jul 28, 2026\"}, ...]" },
+    { "fieldname": "links", "label": "Quick Links (JSON array)", "fieldtype": "Code", "options": "JSON",
+      "description": "[{\"num\":\"01\",\"label\":\"Invoices\",\"route\":\"/invoices\"}, ...]. num is the leading index; auto if omitted." }
   ]
 }

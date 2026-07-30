@@ -1,99 +1,150 @@
-{# Frappe portal page — Simple & Easy style
-   Route: /customer_dashboard
-   Extends templates/web.html; overrides page_content.
-
-   Visual language: minimal, generous whitespace, one soft accent (#2563eb),
-   plain language, big tap targets. Reads like a friendly consumer app.
+{# Frappe portal page — Simple style (Wise/N26 consumer fintech)
+   Route: /customer_dashboard. Extends templates/web.html; overrides page_content.
+   Identity: warm cream background, pastel blobs, big rounded cards,
+   pastel-tinted KPI cards, chunky icon tiles, sage-teal accent.
 #}
 {% extends "templates/web.html" %}
 
+{% macro sim_icon(name) %}
+{%- if name == "wave" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+{%- elif name == "invoice" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1V2l-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+{%- elif name == "truck" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+{%- elif name == "lifebuoy" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>
+{%- elif name == "user" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+{%- endif -%}
+{% endmacro %}
+
 {% block page_content %}
 {% if no_customer %}
-  <p class="simple-empty">{{ _("No customer account is linked to your user yet.") }}</p>
+  <div class="simple-empty">{{ _("No customer account is linked to your user yet.") }}</div>
 {% else %}
 
   <header class="simple-hero">
-    <h1 class="simple-hero__title">{{ greeting }}</h1>
-    <p class="simple-hero__sub">{{ _("Here's a quick summary of your account.") }}</p>
+    <div>
+      <div class="simple-hero__greet">
+        <span class="simple-hero__wave" aria-hidden="true">{{ sim_icon("wave") }}</span>
+        <h1 class="simple-hero__title">{{ greeting }}</h1>
+      </div>
+      <p class="simple-hero__sub">{{ _("Here's how your account is doing today.") }}</p>
+    </div>
+    {% if today_pill %}
+      <span class="simple-day-pill"><span class="simple-day-pill__sun"></span> {{ today_pill }}</span>
+    {% endif %}
   </header>
 
-  {# ---- KPI cards: fewer, bigger ---- #}
   <section class="simple-kpis">
     {% for kpi in kpis %}
-      <article class="simple-kpi">
+      <article class="simple-kpi simple-kpi--{{ kpi.color }}">
+        <span class="simple-kpi__icon">{{ sim_icon(kpi.icon) }}</span>
         <span class="simple-kpi__value">{{ kpi.value }}</span>
         <span class="simple-kpi__label">{{ kpi.label }}</span>
+        <span class="simple-kpi__delta">{{ kpi.sub }}</span>
       </article>
     {% endfor %}
   </section>
 
-  {# ---- Recent activity: one clean list ---- #}
   <section class="simple-block">
-    <h2 class="simple-block__title">{{ _("Recent activity") }}</h2>
-    {% if recent_activity %}
+    <div class="simple-block__head">
+      <h2 class="simple-block__title">{{ _("Recent activity") }}</h2>
+      <a class="simple-block__more" href="/invoices">{{ _("See all") }} →</a>
+    </div>
+    <div class="simple-card">
       <ul class="simple-list">
         {% include "templates/portal/simple/www/customer_dashboard/activity_row.html" %}
       </ul>
-    {% else %}
-      <p class="simple-empty">{{ _("Nothing here yet.") }}</p>
-    {% endif %}
+    </div>
   </section>
 
-  {# ---- Quick links: big buttons ---- #}
-  <section class="simple-block">
-    <h2 class="simple-block__title">{{ _("Quick links") }}</h2>
-    <div class="simple-links">
+  <section class="simple-block simple-block--links">
+    <h2 class="simple-block__title">{{ _("Jump back in") }}</h2>
+    <div class="simple-grid">
       {% for link in quick_links %}
-        <a class="simple-link" href="{{ link.route }}">{{ link.label }}</a>
+        <a class="simple-tile simple-tile--{{ link.color }}" href="{{ link.route }}">
+          <span class="simple-tile__icon">{{ sim_icon(link.icon) }}</span>
+          <span class="simple-tile__label">{{ link.label }}</span>
+          <span class="simple-tile__arrow">→</span>
+        </a>
       {% endfor %}
     </div>
   </section>
 
   <style>
-    .simple-hero{margin:0 0 2.5rem;}
-    .simple-hero__title{margin:0;font-size:1.75rem;font-weight:700;color:#111827;letter-spacing:-.02em;}
-    .simple-hero__sub{margin:.5rem 0 0;color:#6b7280;font-size:1rem;}
-
-    .simple-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem;}
-    .simple-kpi{
-      display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;
-      background:#fff;border:1px solid #f3f4f6;border-radius:16px;
+    :root{
+      --bg:#fef7ec;--bg-warm:#fbe5d3;
+      --surface:#fff;--surface-2:#fffaf2;
+      --ink:#1d2143;--ink-soft:#5d6175;--muted:#9aa0b0;
+      --accent:#0c8a72;--accent-2:#086857;--accent-soft:#d8f0e8;
+      --mint:#e3f7ec;--mint-ink:#136b4f;
+      --apricot:#ffe9d4;--apricot-ink:#b85d12;
+      --sky:#e3eefb;--sky-ink:#1d4f7f;
+      --lilac:#efe6f8;--lilac-ink:#6441a3;
+      --shadow:0 6px 24px -10px rgba(115,79,40,.18),0 1px 2px rgba(115,79,40,.04);
+      --shadow-sm:0 2px 6px rgba(115,79,40,.05);
+      --radius:28px;--radius-sm:18px;
     }
-    .simple-kpi__value{font-size:2rem;font-weight:700;color:#111827;font-variant-numeric:tabular-nums;}
-    .simple-kpi__label{font-size:.95rem;color:#6b7280;}
+    body{background:#fef7ec;}
+    .simple-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;margin-bottom:2.5rem;}
+    .simple-hero__greet{display:flex;align-items:center;gap:.85rem;margin-bottom:.5rem;}
+    .simple-hero__wave{width:46px;height:46px;border-radius:50%;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);}
+    .simple-hero__wave svg{width:24px;height:24px;color:var(--accent);}
+    .simple-hero__title{margin:0;font-size:2.4rem;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.1;}
+    .simple-hero__sub{margin:.4rem 0 0;color:var(--ink-soft);font-size:1.05rem;}
+    .simple-day-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:999px;background:var(--surface);border:1px solid #f0e4d4;font-size:.8rem;color:var(--ink-soft);font-weight:500;box-shadow:var(--shadow-sm);}
+    .simple-day-pill__sun{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd58a,#f59e0b 90%);box-shadow:0 0 8px rgba(245,158,11,.35);}
+
+    .simple-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-bottom:2.5rem;}
+    .simple-kpi{border-radius:var(--radius);padding:1.6rem 1.7rem;display:flex;flex-direction:column;gap:.5rem;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease;cursor:pointer;position:relative;overflow:hidden;}
+    .simple-kpi:hover{transform:translateY(-3px);box-shadow:0 12px 28px -10px rgba(115,79,40,.22);}
+    .simple-kpi--mint{background:var(--mint);}
+    .simple-kpi--apricot{background:var(--apricot);}
+    .simple-kpi--sky{background:var(--sky);}
+    .simple-kpi__icon{align-self:flex-end;width:38px;height:38px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7);margin-bottom:.4rem;}
+    .simple-kpi--mint .simple-kpi__icon{color:var(--mint-ink);}
+    .simple-kpi--apricot .simple-kpi__icon{color:var(--apricot-ink);}
+    .simple-kpi--sky .simple-kpi__icon{color:var(--sky-ink);}
+    .simple-kpi__icon svg{width:22px;height:22px;}
+    .simple-kpi__value{font-size:2.6rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em;}
+    .simple-kpi__label{font-size:1rem;font-weight:600;color:var(--ink);}
+    .simple-kpi__delta{font-size:.78rem;color:var(--ink-soft);margin-top:.25rem;}
 
     .simple-block{margin-bottom:2.5rem;}
-    .simple-block__title{margin:0 0 1rem;font-size:1.15rem;font-weight:600;color:#111827;}
+    .simple-block__head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;}
+    .simple-block__title{margin:0;font-size:1.3rem;font-weight:600;color:var(--ink);}
+    .simple-block--links .simple-block__title{margin-bottom:1.1rem;}
+    .simple-block__more{font-size:.85rem;color:var(--accent);text-decoration:none;font-weight:500;}
 
-    .simple-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;}
-    .simple-row{
-      display:flex;align-items:center;justify-content:space-between;gap:1rem;
-      padding:1rem 1.25rem;border-radius:12px;text-decoration:none;color:inherit;
-    }
-    .simple-row:hover{background:#f9fafb;}
-    .simple-row__title{font-size:1rem;color:#111827;font-weight:500;}
-    .simple-row__date{font-size:.875rem;color:#9ca3af;}
-    .simple-pill{
-      font-size:.8rem;font-weight:600;padding:.3rem .8rem;border-radius:999px;
-      color:#2563eb;background:#eff6ff;
-    }
-    .simple-pill--paid,.simple-pill--completed{color:#059669;background:#ecfdf5;}
-    .simple-pill--open,.simple-pill--unpaid{color:#dc2626;background:#fef2f2;}
+    .simple-card{background:var(--surface);border-radius:var(--radius);padding:1rem 1.2rem;box-shadow:var(--shadow);}
+    .simple-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+    .simple-item{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:1rem;padding:1rem .8rem;border-radius:18px;text-decoration:none;color:inherit;transition:background .15s ease;}
+    .simple-item + .simple-item{border-top:1px solid #f3eee5;}
+    .simple-item:hover{background:var(--surface-2);}
+    .simple-item__icon{width:42px;height:42px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);flex-shrink:0;}
+    .simple-item__icon--invoice{background:var(--mint);color:var(--mint-ink);}
+    .simple-item__icon--truck{background:var(--apricot);color:var(--apricot-ink);}
+    .simple-item__icon--lifebuoy{background:var(--sky);color:var(--sky-ink);}
+    .simple-item__icon svg{width:22px;height:22px;}
+    .simple-item__title{font-size:1rem;font-weight:600;color:var(--ink);}
+    .simple-item__sub{font-size:.8rem;color:var(--ink-soft);margin-top:.15rem;}
+    .simple-pill{font-size:.75rem;font-weight:600;padding:.4rem .85rem;border-radius:999px;color:var(--mint-ink);background:var(--mint);white-space:nowrap;}
+    .simple-pill--warn{color:var(--apricot-ink);background:var(--apricot);}
+    .simple-item__date{font-size:.8rem;color:var(--muted);white-space:nowrap;}
 
-    .simple-links{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;}
-    .simple-link{
-      display:block;padding:1rem 1.25rem;border-radius:12px;
-      background:#fff;border:1px solid #e5e7eb;text-decoration:none;
-      color:#111827;font-size:1rem;font-weight:500;text-align:center;
-    }
-    .simple-link:hover{border-color:#2563eb;color:#2563eb;}
+    .simple-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+    .simple-tile{display:flex;align-items:center;gap:1rem;padding:1.2rem 1.4rem;border-radius:24px;background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .2s ease,box-shadow .2s ease;}
+    .simple-tile:hover{transform:translateY(-2px);box-shadow:0 12px 28px -10px rgba(115,79,40,.22);}
+    .simple-tile__icon{width:48px;height:48px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .simple-tile--mint .simple-tile__icon{background:var(--mint);color:var(--mint-ink);}
+    .simple-tile--apricot .simple-tile__icon{background:var(--apricot);color:var(--apricot-ink);}
+    .simple-tile--sky .simple-tile__icon{background:var(--sky);color:var(--sky-ink);}
+    .simple-tile--lilac .simple-tile__icon{background:var(--lilac);color:var(--lilac-ink);}
+    .simple-tile__icon svg{width:26px;height:26px;}
+    .simple-tile__label{flex:1;font-size:1.05rem;font-weight:600;color:var(--ink);}
+    .simple-tile__arrow{width:32px;height:32px;border-radius:50%;background:#fef7ec;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;transition:background .2s ease;}
+    .simple-tile:hover .simple-tile__arrow{background:var(--accent);color:#fff;}
 
-    .simple-empty{color:#9ca3af;font-size:1rem;}
+    .simple-empty{padding:1.5rem 1.3rem;color:var(--ink-muted);font-size:1rem;background:var(--surface);border-radius:18px;box-shadow:var(--shadow-sm);}
 
-    @media (max-width:768px){
-      .simple-kpis{grid-template-columns:1fr;}
-      .simple-links{grid-template-columns:1fr;}
-    }
+    @media (max-width:768px){.simple-kpis{grid-template-columns:1fr;}.simple-grid{grid-template-columns:1fr;}.simple-hero{flex-direction:column;}.simple-hero__title{font-size:2rem;}.simple-item{grid-template-columns:auto 1fr auto;gap:.75rem;}.simple-item__date{display:none;}}
   </style>
 {% endif %}
 {% endblock %}

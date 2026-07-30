@@ -1,13 +1,17 @@
-{# Row template — Simple & Easy style.
-   Included per-row inside <ul class="simple-list">.
-   Context per row: title, date, status, route.
+{# Row template — Simple style.
+   Per-row context: kind (str; doc name OR subject for tickets), kind_icon,
+   sub, status, pill_dir (ok|warn), route, date.
 #}
 {% for item in recent_activity %}
   <li>
-    <a class="simple-row" href="{{ item.route }}">
-      <span class="simple-row__title">{{ item.title }}</span>
-      <span class="simple-pill simple-pill--{{ item.status|lower|replace(' ','-') }}">{{ _(item.status) }}</span>
-      <span class="simple-row__date">{{ frappe.format_date(item.date) }}</span>
+    <a class="simple-item" href="{{ item.route }}">
+      <span class="simple-item__icon simple-item__icon--{{ item.kind_icon }}">{{ sim_icon(item.kind_icon) }}</span>
+      <div>
+        <div class="simple-item__title">{{ item.kind }}</div>
+        <div class="simple-item__sub">{{ item.sub }}</div>
+      </div>
+      <span class="simple-pill {% if item.pill_dir == 'warn' %}simple-pill--warn{% endif %}">{{ _(item.status) }}</span>
+      <span class="simple-item__date">{{ frappe.format_date(item.date) }}</span>
     </a>
   </li>
 {% endfor %}

@@ -1,15 +1,23 @@
-{# Row template for the activity list — Professional style.
-   Included per-row inside <ul class="pro-activity"> by customer_dashboard.html.
-   Available context per row: type, title, date, status, route, amount.
-   Status is lowercased to a CSS modifier for the badge.
+{# Row template — Professional style.
+   Included per-row inside <ul class="pro-activity">.
+   Per-row context: type, type_color (default|order|ticket), id, title_text,
+   id_mono (bool), amount, status, status_dir (ok|warn), route, date.
 #}
 {% for item in recent_activity %}
-  <li class="pro-row-wrap">
+  <li>
     <a class="pro-row" href="{{ item.route }}">
-      <span class="pro-row__tag">{{ item.type }}</span>
-      <span class="pro-row__title">{{ item.title }}</span>
-      {% if item.amount %}<span class="pro-row__date">{{ item.amount }}</span>{% endif %}
-      <span class="pro-status pro-status--{{ item.status|lower|replace(' ','-') }}">{{ _(item.status) }}</span>
+      <span class="pro-row__type">
+        <span class="pro-row__dot {% if item.type_color == 'order' %}pro-row__dot--order{% elif item.type_color == 'ticket' %}pro-row__dot--ticket{% endif %}"></span>
+        {{ item.type }}
+      </span>
+      <span class="pro-row__id {% if not item.id_mono %}pro-row__id--text{% endif %}">
+        {{ item.title_text or item.id }}
+      </span>
+      <span class="pro-row__amount">{{ item.amount }}</span>
+      <span class="pro-row__status">
+        <span class="pro-status-dot {% if item.status_dir == 'ok' %}pro-status-dot--ok{% endif %}"></span>
+        {{ _(item.status) }}
+      </span>
       <span class="pro-row__date">{{ frappe.format_date(item.date) }}</span>
     </a>
   </li>
