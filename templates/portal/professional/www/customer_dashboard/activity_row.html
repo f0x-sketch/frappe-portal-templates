@@ -1,0 +1,16 @@
+{# Row template for the activity list — Professional style.
+   Included per-row inside <ul class="pro-activity"> by customer_dashboard.html.
+   Available context per row: type, title, date, status, route, amount.
+   Status is lowercased to a CSS modifier for the badge.
+#}
+{% for item in recent_activity %}
+  <li class="pro-row-wrap">
+    <a class="pro-row" href="{{ item.route }}">
+      <span class="pro-row__tag">{{ item.type }}</span>
+      <span class="pro-row__title">{{ item.title }}</span>
+      {% if item.amount %}<span class="pro-row__date">{{ item.amount }}</span>{% endif %}
+      <span class="pro-status pro-status--{{ item.status|lower|replace(' ','-') }}">{{ _(item.status) }}</span>
+      <span class="pro-row__date">{{ frappe.format_date(item.date) }}</span>
+    </a>
+  </li>
+{% endfor %}

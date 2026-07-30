@@ -1,0 +1,76 @@
+{# Web Template — "Customer Dashboard (Simple)" — Section type
+   Fields (declared in fields.json):
+     heading, subtitle,
+     kpis (JSON: [{value,label}]),
+     activities (JSON: [{title,date,status,route}]),
+     links (JSON: [{label,route}]).
+#}
+<section class="simple-section">
+  <header class="simple-section__hero">
+    {% if heading %}<h1 class="simple-section__title">{{ heading }}</h1>{% endif %}
+    {% if subtitle %}<p class="simple-section__sub">{{ subtitle }}</p>{% endif %}
+  </header>
+
+  {% if kpis %}
+    <section class="simple-section__kpis">
+      {% for kpi in kpis %}
+        <article class="simple-section__kpi">
+          <span class="simple-section__kpi-value">{{ kpi.value }}</span>
+          <span class="simple-section__kpi-label">{{ kpi.label }}</span>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  {% if activities %}
+    <section class="simple-section__block">
+      <h2 class="simple-section__block-title">Recent activity</h2>
+      <ul class="simple-section__list">
+        {% for item in activities %}
+          <li>
+            <a class="simple-section__row" href="{{ item.route }}">
+              <span class="simple-section__row-title">{{ item.title }}</span>
+              <span class="simple-section__pill simple-section__pill--{{ item.status|lower|replace(' ','-') }}">{{ item.status }}</span>
+              <span class="simple-section__row-date">{{ item.date }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if links %}
+    <section class="simple-section__block">
+      <h2 class="simple-section__block-title">Quick links</h2>
+      <div class="simple-section__links">
+        {% for link in links %}
+          <a class="simple-section__link" href="{{ link.route }}">{{ link.label }}</a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <style>
+    .simple-section__hero{margin:0 0 2.5rem;}
+    .simple-section__title{margin:0;font-size:1.75rem;font-weight:700;color:#111827;letter-spacing:-.02em;}
+    .simple-section__sub{margin:.5rem 0 0;color:#6b7280;font-size:1rem;}
+    .simple-section__kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem;}
+    .simple-section__kpi{display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;background:#fff;border:1px solid #f3f4f6;border-radius:16px;}
+    .simple-section__kpi-value{font-size:2rem;font-weight:700;color:#111827;font-variant-numeric:tabular-nums;}
+    .simple-section__kpi-label{font-size:.95rem;color:#6b7280;}
+    .simple-section__block{margin-bottom:2.5rem;}
+    .simple-section__block-title{margin:0 0 1rem;font-size:1.15rem;font-weight:600;color:#111827;}
+    .simple-section__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;}
+    .simple-section__row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;border-radius:12px;text-decoration:none;color:inherit;}
+    .simple-section__row:hover{background:#f9fafb;}
+    .simple-section__row-title{font-size:1rem;color:#111827;font-weight:500;}
+    .simple-section__row-date{font-size:.875rem;color:#9ca3af;}
+    .simple-section__pill{font-size:.8rem;font-weight:600;padding:.3rem .8rem;border-radius:999px;color:#2563eb;background:#eff6ff;}
+    .simple-section__pill--paid,.simple-section__pill--completed{color:#059669;background:#ecfdf5;}
+    .simple-section__pill--open,.simple-section__pill--unpaid{color:#dc2626;background:#fef2f2;}
+    .simple-section__links{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;}
+    .simple-section__link{display:block;padding:1rem 1.25rem;border-radius:12px;background:#fff;border:1px solid #e5e7eb;text-decoration:none;color:#111827;font-size:1rem;font-weight:500;text-align:center;}
+    .simple-section__link:hover{border-color:#2563eb;color:#2563eb;}
+    @media (max-width:768px){.simple-section__kpis{grid-template-columns:1fr;}.simple-section__links{grid-template-columns:1fr;}}
+  </style>
+</section>

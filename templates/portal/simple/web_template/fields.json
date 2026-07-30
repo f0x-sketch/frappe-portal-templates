@@ -1,0 +1,13 @@
+{
+  "template_name": "Customer Dashboard (Simple)",
+  "module": "Portal Templates",
+  "type": "Section",
+  "standard": 0,
+  "fields": [
+    { "fieldname": "heading", "label": "Heading", "fieldtype": "Data", "reqd": 1 },
+    { "fieldname": "subtitle", "label": "Subtitle", "fieldtype": "Data" },
+    { "fieldname": "kpis", "label": "KPIs (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"value\":\"3\",\"label\":\"Invoices\"}, ...]" },
+    { "fieldname": "activities", "label": "Activities (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"title\":\"INV-0001\",\"date\":\"2026-07-28\",\"status\":\"Paid\",\"route\":\"/invoices\"}, ...]" },
+    { "fieldname": "links", "label": "Quick Links (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"label\":\"Invoices\",\"route\":\"/invoices\"}, ...]" }
+  ]
+}

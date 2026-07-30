@@ -1,0 +1,143 @@
+{# Frappe portal page — Professional style
+   Route: /customer_dashboard
+   Extends templates/web.html; overrides page_content.
+
+   Visual language: corporate, restrained, high information density.
+   Palette: slate/navy text, a single professional blue accent (#2563eb),
+   neutral surface borders. Reads like a B2B analytics console.
+#}
+{% extends "templates/web.html" %}
+
+{% block header %}
+  <div class="pro-hero">
+    <div class="pro-hero__text">
+      <h1 class="pro-hero__title">{{ greeting }}</h1>
+      <p class="pro-hero__sub">{{ _("Here is an overview of your account activity.") }}</p>
+    </div>
+    {% if not no_customer %}
+      <a class="pro-btn pro-btn--primary" href="/invoices">{{ _("View Invoices") }}</a>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block page_content %}
+{% if no_customer %}
+  <div class="pro-empty">
+    <p>{{ _("No customer account is linked to your user yet.") }}</p>
+  </div>
+{% else %}
+
+  {# ---- KPI cards ---- #}
+  <section class="pro-kpis" aria-label="{{ _('Key metrics') }}">
+    {% for kpi in kpis %}
+      <article class="pro-kpi">
+        <span class="pro-kpi__label">{{ kpi.label }}</span>
+        <span class="pro-kpi__value">{{ kpi.value }}</span>
+        <span class="pro-kpi__hint">{{ kpi.hint }}</span>
+      </article>
+    {% endfor %}
+  </section>
+
+  <div class="pro-grid">
+    {# ---- Recent activity ---- #}
+    <section class="pro-panel" aria-label="{{ _('Recent activity') }}">
+      <header class="pro-panel__head">
+        <h2 class="pro-panel__title">{{ _("Recent Activity") }}</h2>
+      </header>
+      {% if recent_activity %}
+        <ul class="pro-activity">
+          {% include "templates/portal/professional/www/customer_dashboard/activity_row.html" %}
+        </ul>
+      {% else %}
+        <p class="pro-empty">{{ _("No recent activity to show.") }}</p>
+      {% endif %}
+    </section>
+
+    {# ---- Quick links ---- #}
+    <aside class="pro-panel" aria-label="{{ _('Quick links') }}">
+      <header class="pro-panel__head">
+        <h2 class="pro-panel__title">{{ _("Quick Links") }}</h2>
+      </header>
+      <nav class="pro-links">
+        {% for link in quick_links %}
+          <a class="pro-link" href="{{ link.route }}">
+            <span class="pro-link__label">{{ link.label }}</span>
+            <span class="pro-link__chevron" aria-hidden="true">&rsaquo;</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </aside>
+  </div>
+
+  {# ---- Style block (project keeps CSS colocated with the page) ---- #}
+  <style>
+    .pro-hero{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:1rem;padding:1.5rem 1.75rem;border:1px solid #e2e8f0;
+      border-radius:8px;background:#f8fafc;margin-bottom:1.5rem;
+    }
+    .pro-hero__title{margin:0;font-size:1.5rem;font-weight:600;color:#0f172a;letter-spacing:-.01em;}
+    .pro-hero__sub{margin:.25rem 0 0;color:#475569;font-size:.9rem;}
+    .pro-btn{
+      display:inline-flex;align-items:center;padding:.5rem 1rem;border-radius:6px;
+      font-size:.875rem;font-weight:600;text-decoration:none;white-space:nowrap;
+    }
+    .pro-btn--primary{background:#2563eb;color:#fff;}
+    .pro-btn--primary:hover{background:#1d4ed8;}
+
+    .pro-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.875rem;margin-bottom:1.5rem;}
+    .pro-kpi{
+      display:flex;flex-direction:column;gap:.25rem;padding:1rem 1.1rem;
+      border:1px solid #e2e8f0;border-radius:8px;background:#fff;
+    }
+    .pro-kpi__label{font-size:.72rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;}
+    .pro-kpi__value{font-size:1.6rem;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;}
+    .pro-kpi__hint{font-size:.78rem;color:#94a3b8;}
+
+    .pro-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;}
+    .pro-panel{
+      border:1px solid #e2e8f0;border-radius:8px;background:#fff;overflow:hidden;
+    }
+    .pro-panel__head{padding:.9rem 1.1rem;border-bottom:1px solid #eef2f6;}
+    .pro-panel__title{margin:0;font-size:.95rem;font-weight:600;color:#0f172a;}
+
+    .pro-activity{list-style:none;margin:0;padding:0;}
+    .pro-row{
+      display:flex;align-items:center;gap:.85rem;padding:.75rem 1.1rem;
+      border-bottom:1px solid #f1f5f9;text-decoration:none;color:inherit;
+    }
+    .pro-row:last-child{border-bottom:0;}
+    .pro-row:hover{background:#f8fafc;}
+    .pro-row__tag{
+      font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+      color:#2563eb;background:#eff6ff;padding:.18rem .45rem;border-radius:4px;
+    }
+    .pro-row__title{font-size:.875rem;font-weight:500;color:#1e293b;flex:1;}
+    .pro-row__date{font-size:.78rem;color:#94a3b8;white-space:nowrap;}
+    .pro-status{
+      font-size:.72rem;font-weight:600;padding:.2rem .55rem;border-radius:999px;
+    }
+    .pro-status--paid,.pro-status--completed,.pro-status--closed{background:#dcfce7;color:#166534;}
+    .pro-status--open,.pro-status--unpaid{background:#fee2e2;color:#991b1b;}
+    .pro-status--replied,.pro-status--replied{background:#fef9c3;color:#854d0e;}
+
+    .pro-links{display:flex;flex-direction:column;}
+    .pro-link{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:.7rem 1.1rem;border-bottom:1px solid #f1f5f9;text-decoration:none;color:#1e293b;
+    }
+    .pro-link:last-child{border-bottom:0;}
+    .pro-link:hover{background:#f8fafc;color:#2563eb;}
+    .pro-link__label{font-size:.875rem;font-weight:500;}
+    .pro-link__chevron{color:#cbd5e1;font-size:1.1rem;line-height:1;}
+
+    .pro-empty{padding:1.25rem 1.1rem;color:#64748b;font-size:.875rem;}
+
+    @media (max-width: 768px){
+      .pro-kpis{grid-template-columns:repeat(2,1fr);}
+      .pro-grid{grid-template-columns:1fr;}
+      .pro-hero{flex-direction:column;align-items:flex-start;}
+    }
+  </style>
+{% endif %}
+{% endblock %}

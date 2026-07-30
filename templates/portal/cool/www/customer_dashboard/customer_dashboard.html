@@ -1,0 +1,160 @@
+{# Frappe portal page — Cool & Engaging style
+   Route: /customer_dashboard
+   Extends templates/web.html; overrides page_content.
+
+   Visual language: vibrant, rounded (24px), gradient accents, bold type,
+   playful hover micro-interactions. Reads like a modern consumer SaaS app.
+
+   Icons: simple inline SVG glyphs keyed by the `emoji` field passed from the
+   controller (receipt, wallet, truck, lifebuoy, doc, user, sparkles, wave).
+   Using inline SVG keeps the template dependency-free.
+#}
+{% extends "templates/web.html" %}
+
+{% macro cool_icon(name) %}
+{%- if name == "receipt" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1V2l-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+{%- elif name == "wallet" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16 12h4"/></svg>
+{%- elif name == "truck" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+{%- elif name == "lifebuoy" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>
+{%- elif name == "doc" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h7l5 5v15H7z"/><path d="M14 2v5h5"/></svg>
+{%- elif name == "user" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+{%- elif name == "sparkles" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>
+{%- elif name == "wave" -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+{%- endif -%}
+{% endmacro %}
+
+{% block page_content %}
+{% if no_customer %}
+  <div class="cool-empty">
+    <span class="cool-empty__icon">{{ cool_icon("wave") }}</span>
+    <p>{{ _("No customer account is linked to your user yet.") }}</p>
+  </div>
+{% else %}
+
+  {# ---- Hero ---- #}
+  <header class="cool-hero">
+    <span class="cool-hero__badge">{{ cool_icon("sparkles") }} {{ _("Dashboard") }}</span>
+    <h1 class="cool-hero__title">{{ greeting }}</h1>
+    <p class="cool-hero__sub">{{ _("Your account at a glance — looking good today.") }}</p>
+  </header>
+
+  {# ---- KPI cards with gradients ---- #}
+  <section class="cool-kpis">
+    {% for kpi in kpis %}
+      <article class="cool-kpi" style="background:{{ kpi.gradient }}">
+        <span class="cool-kpi__icon">{{ cool_icon(kpi.emoji) }}</span>
+        <span class="cool-kpi__value">{{ kpi.value }}</span>
+        <span class="cool-kpi__label">{{ kpi.label }}</span>
+      </article>
+    {% endfor %}
+  </section>
+
+  <div class="cool-grid">
+    {# ---- Recent activity ---- #}
+    <section class="cool-card">
+      <header class="cool-card__head">
+        <h2 class="cool-card__title">{{ _("Recent activity") }}</h2>
+        <a class="cool-card__more" href="/invoices">{{ _("See all") }} &rarr;</a>
+      </header>
+      {% if recent_activity %}
+        <ul class="cool-feed">
+          {% include "templates/portal/cool/www/customer_dashboard/activity_row.html" %}
+        </ul>
+      {% else %}
+        <p class="cool-empty cool-empty--inline">{{ _("Nothing here yet — off to a fresh start!") }}</p>
+      {% endif %}
+    </section>
+
+    {# ---- Quick links ---- #}
+    <section class="cool-card">
+      <header class="cool-card__head">
+        <h2 class="cool-card__title">{{ _("Jump back in") }}</h2>
+      </header>
+      <nav class="cool-links">
+        {% for link in quick_links %}
+          <a class="cool-link" href="{{ link.route }}">
+            <span class="cool-link__icon">{{ cool_icon(link.emoji) }}</span>
+            <span class="cool-link__label">{{ link.label }}</span>
+            <span class="cool-link__arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </section>
+  </div>
+
+  <style>
+    .cool-hero{margin:0 0 2rem;}
+    .cool-hero__badge{
+      display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .8rem;
+      border-radius:999px;background:#ede9fe;color:#6d28d9;font-size:.8rem;font-weight:700;
+      margin-bottom:.85rem;
+    }
+    .cool-hero__badge svg{width:14px;height:14px;}
+    .cool-hero__title{margin:0;font-size:2.25rem;font-weight:800;color:#111827;letter-spacing:-.03em;
+      background:linear-gradient(135deg,#6366f1 0%,#ec4899 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+    .cool-hero__sub{margin:.5rem 0 0;color:#6b7280;font-size:1.05rem;}
+
+    .cool-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+    .cool-kpi{
+      display:flex;flex-direction:column;gap:.5rem;padding:1.4rem;border-radius:24px;
+      color:#fff;box-shadow:0 10px 25px -10px rgba(99,102,241,.5);
+      transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .cool-kpi:hover{transform:translateY(-4px);box-shadow:0 16px 32px -12px rgba(99,102,241,.6);}
+    .cool-kpi__icon{width:26px;height:26px;opacity:.9;}
+    .cool-kpi__icon svg{width:26px;height:26px;}
+    .cool-kpi__value{font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;}
+    .cool-kpi__label{font-size:.85rem;opacity:.9;font-weight:600;}
+
+    .cool-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:1.25rem;}
+    .cool-card{background:#fff;border:1px solid #f3f4f6;border-radius:24px;padding:1.5rem;box-shadow:0 4px 18px -12px rgba(0,0,0,.12);}
+    .cool-card__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+    .cool-card__title{margin:0;font-size:1.1rem;font-weight:700;color:#111827;}
+    .cool-card__more{font-size:.85rem;font-weight:600;color:#6366f1;text-decoration:none;}
+    .cool-card__more:hover{text-decoration:underline;}
+
+    .cool-feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem;}
+    .cool-row{
+      display:flex;align-items:center;gap:1rem;padding:.9rem 1.1rem;border-radius:16px;
+      background:#fafafa;text-decoration:none;color:inherit;transition:background .15s ease,transform .15s ease;
+    }
+    .cool-row:hover{background:#f3f0ff;transform:translateX(3px);}
+    .cool-row__title{font-size:.95rem;font-weight:600;color:#111827;flex:1;}
+    .cool-row__amount{font-size:.85rem;color:#6b7280;font-variant-numeric:tabular-nums;}
+    .cool-chip{font-size:.72rem;font-weight:700;padding:.3rem .7rem;border-radius:999px;}
+    .cool-chip--paid,.cool-chip--completed,.cool-chip--closed{background:#d1fae5;color:#047857;}
+    .cool-chip--open,.cool-chip--unpaid{background:#ffe4e6;color:#be123c;}
+    .cool-row__date{font-size:.78rem;color:#9ca3af;}
+
+    .cool-links{display:flex;flex-direction:column;gap:.5rem;}
+    .cool-link{
+      display:flex;align-items:center;gap:.85rem;padding:.85rem 1rem;border-radius:16px;
+      text-decoration:none;color:#111827;transition:background .15s ease,transform .15s ease;
+    }
+    .cool-link:hover{background:#f3f0ff;transform:translateX(3px);}
+    .cool-link__icon{width:22px;height:22px;color:#6366f1;flex-shrink:0;}
+    .cool-link__icon svg{width:22px;height:22px;}
+    .cool-link__label{font-size:.95rem;font-weight:600;flex:1;}
+    .cool-link__arrow{color:#c4b5fd;font-weight:700;}
+
+    .cool-empty{display:flex;flex-direction:column;align-items:center;gap:.75rem;color:#9ca3af;padding:2rem 0;text-align:center;}
+    .cool-empty--inline{padding:1.5rem 0;flex-direction:row;justify-content:center;}
+    .cool-empty__icon{width:36px;height:36px;color:#c4b5fd;}
+    .cool-empty__icon svg{width:36px;height:36px;}
+
+    @media (max-width:768px){
+      .cool-kpis{grid-template-columns:repeat(2,1fr);}
+      .cool-grid{grid-template-columns:1fr;}
+      .cool-hero__title{font-size:1.75rem;}
+    }
+  </style>
+{% endif %}
+{% endblock %}

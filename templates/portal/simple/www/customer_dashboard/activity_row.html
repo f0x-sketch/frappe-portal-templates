@@ -1,0 +1,13 @@
+{# Row template — Simple & Easy style.
+   Included per-row inside <ul class="simple-list">.
+   Context per row: title, date, status, route.
+#}
+{% for item in recent_activity %}
+  <li>
+    <a class="simple-row" href="{{ item.route }}">
+      <span class="simple-row__title">{{ item.title }}</span>
+      <span class="simple-pill simple-pill--{{ item.status|lower|replace(' ','-') }}">{{ _(item.status) }}</span>
+      <span class="simple-row__date">{{ frappe.format_date(item.date) }}</span>
+    </a>
+  </li>
+{% endfor %}

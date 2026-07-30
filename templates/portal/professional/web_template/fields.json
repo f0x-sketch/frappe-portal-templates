@@ -1,0 +1,15 @@
+{
+  "template_name": "Customer Dashboard (Professional)",
+  "module": "Portal Templates",
+  "type": "Section",
+  "standard": 0,
+  "fields": [
+    { "fieldname": "heading", "label": "Heading", "fieldtype": "Data", "reqd": 1 },
+    { "fieldname": "subtitle", "label": "Subtitle", "fieldtype": "Data" },
+    { "fieldname": "cta_label", "label": "CTA Label", "fieldtype": "Data" },
+    { "fieldname": "cta_route", "label": "CTA Route", "fieldtype": "Data" },
+    { "fieldname": "kpis", "label": "KPIs (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"label\":\"Open Invoices\",\"value\":\"3\",\"hint\":\"Awaiting payment\"}, ...]" },
+    { "fieldname": "activities", "label": "Activities (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"type\":\"Invoice\",\"title\":\"INV-0001\",\"date\":\"2026-07-28\",\"status\":\"Paid\",\"route\":\"/invoices\",\"amount\":\"$1,200\"}, ...]" },
+    { "fieldname": "links", "label": "Quick Links (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"label\":\"Invoices\",\"route\":\"/invoices\"}, ...]" }
+  ]
+}

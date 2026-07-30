@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Frappe / Bench
+.bench/
+sites/
+nodes_modules/
+*.egg-info/
+
+# Local preview helpers
+*.log
+/tmp/

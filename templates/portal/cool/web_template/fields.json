@@ -1,0 +1,13 @@
+{
+  "template_name": "Customer Dashboard (Cool)",
+  "module": "Portal Templates",
+  "type": "Section",
+  "standard": 0,
+  "fields": [
+    { "fieldname": "heading", "label": "Heading", "fieldtype": "Data", "reqd": 1 },
+    { "fieldname": "subtitle", "label": "Subtitle", "fieldtype": "Data" },
+    { "fieldname": "kpis", "label": "KPIs (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"value\":\"3\",\"label\":\"Invoices\",\"emoji\":\"receipt\",\"gradient\":\"linear-gradient(135deg,#6366f1,#8b5cf6)\"}, ...]. gradient is optional; defaults applied by index." },
+    { "fieldname": "activities", "label": "Activities (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"title\":\"INV-0001\",\"amount\":\"$1,200\",\"status\":\"Paid\",\"date\":\"Jul 28, 2026\",\"route\":\"/invoices\"}, ...]" },
+    { "fieldname": "links", "label": "Quick Links (JSON array)", "fieldtype": "Code", "options": "JSON", "description": "[{\"label\":\"Invoices\",\"route\":\"/invoices\",\"emoji\":\"receipt\"}, ...]" }
+  ]
+}

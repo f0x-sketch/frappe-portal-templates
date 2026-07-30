@@ -1,0 +1,99 @@
+{# Frappe portal page — Simple & Easy style
+   Route: /customer_dashboard
+   Extends templates/web.html; overrides page_content.
+
+   Visual language: minimal, generous whitespace, one soft accent (#2563eb),
+   plain language, big tap targets. Reads like a friendly consumer app.
+#}
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% if no_customer %}
+  <p class="simple-empty">{{ _("No customer account is linked to your user yet.") }}</p>
+{% else %}
+
+  <header class="simple-hero">
+    <h1 class="simple-hero__title">{{ greeting }}</h1>
+    <p class="simple-hero__sub">{{ _("Here's a quick summary of your account.") }}</p>
+  </header>
+
+  {# ---- KPI cards: fewer, bigger ---- #}
+  <section class="simple-kpis">
+    {% for kpi in kpis %}
+      <article class="simple-kpi">
+        <span class="simple-kpi__value">{{ kpi.value }}</span>
+        <span class="simple-kpi__label">{{ kpi.label }}</span>
+      </article>
+    {% endfor %}
+  </section>
+
+  {# ---- Recent activity: one clean list ---- #}
+  <section class="simple-block">
+    <h2 class="simple-block__title">{{ _("Recent activity") }}</h2>
+    {% if recent_activity %}
+      <ul class="simple-list">
+        {% include "templates/portal/simple/www/customer_dashboard/activity_row.html" %}
+      </ul>
+    {% else %}
+      <p class="simple-empty">{{ _("Nothing here yet.") }}</p>
+    {% endif %}
+  </section>
+
+  {# ---- Quick links: big buttons ---- #}
+  <section class="simple-block">
+    <h2 class="simple-block__title">{{ _("Quick links") }}</h2>
+    <div class="simple-links">
+      {% for link in quick_links %}
+        <a class="simple-link" href="{{ link.route }}">{{ link.label }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <style>
+    .simple-hero{margin:0 0 2.5rem;}
+    .simple-hero__title{margin:0;font-size:1.75rem;font-weight:700;color:#111827;letter-spacing:-.02em;}
+    .simple-hero__sub{margin:.5rem 0 0;color:#6b7280;font-size:1rem;}
+
+    .simple-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem;}
+    .simple-kpi{
+      display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;
+      background:#fff;border:1px solid #f3f4f6;border-radius:16px;
+    }
+    .simple-kpi__value{font-size:2rem;font-weight:700;color:#111827;font-variant-numeric:tabular-nums;}
+    .simple-kpi__label{font-size:.95rem;color:#6b7280;}
+
+    .simple-block{margin-bottom:2.5rem;}
+    .simple-block__title{margin:0 0 1rem;font-size:1.15rem;font-weight:600;color:#111827;}
+
+    .simple-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;}
+    .simple-row{
+      display:flex;align-items:center;justify-content:space-between;gap:1rem;
+      padding:1rem 1.25rem;border-radius:12px;text-decoration:none;color:inherit;
+    }
+    .simple-row:hover{background:#f9fafb;}
+    .simple-row__title{font-size:1rem;color:#111827;font-weight:500;}
+    .simple-row__date{font-size:.875rem;color:#9ca3af;}
+    .simple-pill{
+      font-size:.8rem;font-weight:600;padding:.3rem .8rem;border-radius:999px;
+      color:#2563eb;background:#eff6ff;
+    }
+    .simple-pill--paid,.simple-pill--completed{color:#059669;background:#ecfdf5;}
+    .simple-pill--open,.simple-pill--unpaid{color:#dc2626;background:#fef2f2;}
+
+    .simple-links{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;}
+    .simple-link{
+      display:block;padding:1rem 1.25rem;border-radius:12px;
+      background:#fff;border:1px solid #e5e7eb;text-decoration:none;
+      color:#111827;font-size:1rem;font-weight:500;text-align:center;
+    }
+    .simple-link:hover{border-color:#2563eb;color:#2563eb;}
+
+    .simple-empty{color:#9ca3af;font-size:1rem;}
+
+    @media (max-width:768px){
+      .simple-kpis{grid-template-columns:1fr;}
+      .simple-links{grid-template-columns:1fr;}
+    }
+  </style>
+{% endif %}
+{% endblock %}

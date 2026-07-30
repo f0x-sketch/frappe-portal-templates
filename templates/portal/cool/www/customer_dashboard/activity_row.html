@@ -1,0 +1,16 @@
+{# Row template — Cool & Engaging style.
+   Included per-row inside <ul class="cool-feed">.
+   The cool_icon macro is defined in the parent template and is available
+   to included templates via the Jinja context.
+   Context per row: title, date, status, route, amount.
+#}
+{% for item in recent_activity %}
+  <li>
+    <a class="cool-row" href="{{ item.route }}">
+      <span class="cool-row__title">{{ item.title }}</span>
+      {% if item.amount %}<span class="cool-row__amount">{{ item.amount }}</span>{% endif %}
+      <span class="cool-chip cool-chip--{{ item.status|lower|replace(' ','-') }}">{{ _(item.status) }}</span>
+      <span class="cool-row__date">{{ frappe.format_date(item.date) }}</span>
+    </a>
+  </li>
+{% endfor %}
