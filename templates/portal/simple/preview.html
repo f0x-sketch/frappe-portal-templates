@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Portal — Preview</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:#fff;color:#111827;padding:2.5rem 1rem;}
+  .page{max-width:880px;margin:0 auto;}
+  .simple-hero{margin:0 0 2.5rem;}
+  .simple-hero__title{margin:0;font-size:1.75rem;font-weight:700;color:#111827;letter-spacing:-.02em;}
+  .simple-hero__sub{margin:.5rem 0 0;color:#6b7280;font-size:1rem;}
+  .simple-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem;}
+  .simple-kpi{display:flex;flex-direction:column;gap:.35rem;padding:1.5rem;background:#fff;border:1px solid #f3f4f6;border-radius:16px;}
+  .simple-kpi__value{font-size:2rem;font-weight:700;color:#111827;font-variant-numeric:tabular-nums;}
+  .simple-kpi__label{font-size:.95rem;color:#6b7280;}
+  .simple-block{margin-bottom:2.5rem;}
+  .simple-block__title{margin:0 0 1rem;font-size:1.15rem;font-weight:600;color:#111827;}
+  .simple-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;}
+  .simple-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;border-radius:12px;text-decoration:none;color:inherit;}
+  .simple-row:hover{background:#f9fafb;}
+  .simple-row__title{font-size:1rem;color:#111827;font-weight:500;}
+  .simple-row__date{font-size:.875rem;color:#9ca3af;}
+  .simple-pill{font-size:.8rem;font-weight:600;padding:.3rem .8rem;border-radius:999px;color:#2563eb;background:#eff6ff;}
+  .simple-pill--paid,.simple-pill--completed{color:#059669;background:#ecfdf5;}
+  .simple-pill--open,.simple-pill--unpaid{color:#dc2626;background:#fef2f2;}
+  .simple-links{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;}
+  .simple-link{display:block;padding:1rem 1.25rem;border-radius:12px;background:#fff;border:1px solid #e5e7eb;text-decoration:none;color:#111827;font-size:1rem;font-weight:500;text-align:center;}
+  .simple-link:hover{border-color:#2563eb;color:#2563eb;}
+  @media (max-width:768px){.simple-kpis{grid-template-columns:1fr;}.simple-links{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="simple-hero">
+    <h1 class="simple-hero__title">Hi Acme Co</h1>
+    <p class="simple-hero__sub">Here's a quick summary of your account.</p>
+  </header>
+
+  <section class="simple-kpis">
+    <article class="simple-kpi"><span class="simple-kpi__value">3</span><span class="simple-kpi__label">Invoices</span></article>
+    <article class="simple-kpi"><span class="simple-kpi__value">2</span><span class="simple-kpi__label">Orders</span></article>
+    <article class="simple-kpi"><span class="simple-kpi__value">1</span><span class="simple-kpi__label">Tickets</span></article>
+  </section>
+
+  <section class="simple-block">
+    <h2 class="simple-block__title">Recent activity</h2>
+    <ul class="simple-list">
+      <li><a class="simple-row" href="#"><span class="simple-row__title">INV-0014</span><span class="simple-pill simple-pill--unpaid">Unpaid</span><span class="simple-row__date">Jul 28, 2026</span></a></li>
+      <li><a class="simple-row" href="#"><span class="simple-row__title">INV-0013</span><span class="simple-pill simple-pill--paid">Paid</span><span class="simple-row__date">Jul 21, 2026</span></a></li>
+      <li><a class="simple-row" href="#"><span class="simple-row__title">SO-0042</span><span class="simple-pill simple-pill--open">Open</span><span class="simple-row__date">Jul 18, 2026</span></a></li>
+      <li><a class="simple-row" href="#"><span class="simple-row__title">INV-0012</span><span class="simple-pill simple-pill--paid">Paid</span><span class="simple-row__date">Jul 10, 2026</span></a></li>
+      <li><a class="simple-row" href="#"><span class="simple-row__title">Invoice copy missing</span><span class="simple-pill simple-pill--open">Open</span><span class="simple-row__date">Jul 6, 2026</span></a></li>
+    </ul>
+  </section>
+
+  <section class="simple-block">
+    <h2 class="simple-block__title">Quick links</h2>
+    <div class="simple-links">
+      <a class="simple-link" href="#">Invoices</a>
+      <a class="simple-link" href="#">Orders</a>
+      <a class="simple-link" href="#">Tickets</a>
+      <a class="simple-link" href="#">My profile</a>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

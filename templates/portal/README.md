@@ -56,6 +56,7 @@ builder-composed block → `web_template/`.
 templates/portal/
 ├── README.md                      (this file)
 ├── professional/
+│   ├── preview.html               (open in a browser — no Frappe needed)
 │   ├── www/customer_dashboard/
 │   │   ├── customer_dashboard.py
 │   │   ├── customer_dashboard.html
@@ -64,6 +65,7 @@ templates/portal/
 │       ├── customer_dashboard_section.html
 │       └── fields.json
 ├── simple/
+│   ├── preview.html               (open in a browser — no Frappe needed)
 │   ├── www/customer_dashboard/
 │   │   ├── customer_dashboard.py
 │   │   ├── customer_dashboard.html
@@ -72,6 +74,7 @@ templates/portal/
 │       ├── customer_dashboard_section.html
 │       └── fields.json
 └── cool/
+    ├── preview.html               (open in a browser — no Frappe needed)
     ├── www/customer_dashboard/
     │   ├── customer_dashboard.py
     │   ├── customer_dashboard.html
@@ -80,6 +83,11 @@ templates/portal/
         ├── customer_dashboard_section.html
         └── fields.json
 ```
+
+> Each style folder also contains **`preview.html`** — a self-contained
+> static-render version with demo data. Open it directly in a browser to
+> see the look without a running Frappe instance. Same CSS and structure
+> as the Jinja template, just with hard-coded sample rows.
 
 ## How the agent should use these
 
